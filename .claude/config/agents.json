@@ -1,0 +1,129 @@
+{
+  "$schema": "./schema.json",
+  "version": "1.0.0",
+
+  "agents": {
+    "backend-reviewer": {
+      "definition": ".claude/agents/backend-reviewer.md",
+      "model": "sonnet",
+      "color": "blue",
+      "memory_dir": ".claude/agent-memory/backend-reviewer",
+      "report_prefix": "backend-reviewer",
+      "scope": {
+        "include": ["wms-app/server/**"],
+        "exclude": ["wms-app/client/**"]
+      },
+      "tools": [
+        "ListMcpResourcesTool",
+        "Read",
+        "ReadMcpResourceTool",
+        "TaskStop",
+        "WebFetch",
+        "WebSearch"
+      ],
+      "triggers": {
+        "path_patterns": ["wms-app/server/**"],
+        "user_keywords": ["review", "check", "look at"]
+      },
+      "context": {
+        "history_summary_cap_pct": 13,
+        "active_window_turns": 9,
+        "hard_cap_tokens": 3000
+      }
+    },
+
+    "frontend-reviewer": {
+      "definition": ".claude/agents/frontend-reviewer.md",
+      "model": "sonnet",
+      "color": "red",
+      "memory_dir": ".claude/agent-memory/frontend-reviewer",
+      "report_prefix": "frontend-reviewer",
+      "plugins": [
+        {
+          "name": "frontend-design",
+          "source": "claude-plugins-official",
+          "install": "claude plugin install frontend-design@claude-plugins-official"
+        }
+      ],
+      "scope": {
+        "include": [
+          "wms-app/client/src/**",
+          "wms-app/client/index.html",
+          "wms-app/client/vite.config.js"
+        ],
+        "exclude": ["wms-app/server/**"]
+      },
+      "tools": [
+        "ListMcpResourcesTool",
+        "Read",
+        "ReadMcpResourceTool",
+        "TaskStop",
+        "WebFetch",
+        "WebSearch",
+        "frontend-design__create_component",
+        "frontend-design__audit_component",
+        "frontend-design__suggest_improvements",
+        "frontend-design__generate_styles"
+      ],
+      "triggers": {
+        "path_patterns": ["wms-app/client/**"],
+        "user_keywords": ["review", "check", "look at"]
+      },
+      "context": {
+        "history_summary_cap_pct": 13,
+        "active_window_turns": 9,
+        "hard_cap_tokens": 3000
+      }
+    },
+
+    "p3-triage": {
+      "definition": ".claude/agents/p3-triage.md",
+      "model": "sonnet",
+      "color": "green",
+      "memory_dir": ".claude/agent-memory/p3-triage",
+      "report_prefix": "p3-triage",
+      "scope": {
+        "include": [".claude/reports/**"],
+        "exclude": ["wms-app/**"]
+      },
+      "tools": [
+        "Read",
+        "Write",
+        "ListMcpResourcesTool",
+        "ReadMcpResourceTool",
+        "TaskStop",
+        "WebFetch",
+        "WebSearch"
+      ],
+      "triggers": {
+        "path_patterns": [".claude/reports/*.md"],
+        "user_keywords": ["triage", "backlog", "p3", "suggestions", "prioritize"]
+      },
+      "context": {
+        "history_summary_cap_pct": 13,
+        "active_window_turns": 9,
+        "hard_cap_tokens": 3000
+      }
+    }
+  },
+
+  "pipeline": {
+    "review": {
+      "description": "Full feature review: run reviewers in parallel, then triage",
+      "stages": [
+        {
+          "id": "review",
+          "parallel": true,
+          "agents": ["backend-reviewer", "frontend-reviewer"],
+          "condition": "files_changed_in_scope"
+        },
+        {
+          "id": "triage",
+          "parallel": false,
+          "agents": ["p3-triage"],
+          "depends_on": ["review"]
+        }
+      ]
+    }
+  }
+}

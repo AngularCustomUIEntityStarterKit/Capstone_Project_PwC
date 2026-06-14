@@ -1,0 +1,40 @@
+{
+  "$schema": "../schema.json",
+  "profile": "dev",
+  "description": "Local development — fast feedback, relaxed limits, verbose output",
+
+  "overrides": {
+    "models": {
+      "roles": {
+        "reviewer": { "primary": "claude-sonnet-4-6" },
+        "triage":   { "primary": "claude-haiku-4-5-20251001" }
+      }
+    },
+    "limits": {
+      "context_window": {
+        "active_window_turns_max": 10
+      },
+      "output": {
+        "max_tokens_default": 4096,
+        "max_tokens_review_report": 8192
+      },
+      "rate_limits": {
+        "max_agents_parallel": 1,
+        "_note": "Run agents serially in dev to make logs easier to follow"
+      }
+    },
+    "agents": {
+      "p3-triage": {
+        "context": {
+          "active_window_turns": 10
+        }
+      }
+    }
+  },
+
+  "flags": {
+    "verbose_tool_logging": true,
+    "emit_turn_count_on_start": true,
+    "skip_scope_enforcement": false
+  }
+}

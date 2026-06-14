@@ -76,13 +76,27 @@ Followed by the full review body in the agent's standard output format.
 
 Each agent is permitted only the tools listed in its own frontmatter `tools:` field. The restrictions below are reminders of intent — not the full list (see each agent file).
 
-| Agent | May use Bash? | May use Edit/Write? | May use WebSearch? |
-|-------|--------------|---------------------|-------------------|
-| `backend-reviewer` | No | Memory files only | Yes |
-| `frontend-reviewer` | No | Memory files only | Yes |
-| `p3-triage` | No | Memory + report files only | Yes |
+| Agent | May use Bash? | May use Edit/Write? | May use WebSearch? | Plugin tools |
+|-------|--------------|---------------------|--------------------|--------------|
+| `backend-reviewer` | No | Memory files only | Yes | None |
+| `frontend-reviewer` | No | Memory files only | Yes | `frontend-design__*` (see below) |
+| `p3-triage` | No | Memory + report files only | Yes | None |
 
 **No agent may use the Bash tool to modify application source.** Bash is not listed in any reviewer agent's toolset and must not be added without updating this document.
+
+### frontend-design plugin tools (frontend-reviewer only)
+
+Plugin: `frontend-design@claude-plugins-official`
+Install: `claude plugin install frontend-design@claude-plugins-official`
+
+| Tool | Permitted use |
+|------|--------------|
+| `frontend-design__audit_component` | Automated a11y, semantic HTML, and design-system audit of a component |
+| `frontend-design__suggest_improvements` | Concrete improvement suggestions for structural or styling issues |
+| `frontend-design__generate_styles` | Propose replacement styles using design tokens and modern layout |
+| `frontend-design__create_component` | Generate a new component — **only when explicitly requested by the user** |
+
+These tools are scoped to `frontend-reviewer` exclusively. `backend-reviewer` and `p3-triage` must not call `frontend-design__*` tools. If a new agent requires plugin tools, add a matching row to this table and update `agents.json`.
 
 ---
 

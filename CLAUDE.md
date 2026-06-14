@@ -4,6 +4,26 @@ This file governs how the main Claude session delegates work to sub-agents. Read
 
 ---
 
+## Configuration System
+
+All agent behaviour, model routing, and resource limits are defined in `.claude/config/`. Read these files at session start — do not hardcode model names, token counts, or agent lists here.
+
+| File | Purpose |
+|------|---------|
+| [.claude/config/agents.json](.claude/config/agents.json) | Agent registry, scopes, tools, pipeline |
+| [.claude/config/models.json](.claude/config/models.json) | Model routing: roles → model IDs, fallbacks |
+| [.claude/config/limits.json](.claude/config/limits.json) | Token budgets, turn windows, rate limits |
+| [.claude/config/profiles/dev.json](.claude/config/profiles/dev.json) | Dev overrides (default active profile) |
+| [.claude/config/profiles/staging.json](.claude/config/profiles/staging.json) | Staging overrides |
+| [.claude/config/profiles/prod.json](.claude/config/profiles/prod.json) | Production overrides |
+| [.claude/config/schema.md](.claude/config/schema.md) | Full reference + how to add a new agent |
+
+**Active profile** is set by `CLAUDE_PROFILE` env var (default: `dev`). Profile values override base config values; agent-level `context` blocks override both.
+
+When the config and this file conflict, **config files win** — they are machine-readable and versioned.
+
+---
+
 ## Agent Roster
 
 | Agent | File | Trigger condition |

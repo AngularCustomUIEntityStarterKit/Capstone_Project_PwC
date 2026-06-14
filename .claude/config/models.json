@@ -1,0 +1,58 @@
+{
+  "$schema": "./schema.json",
+  "version": "1.0.0",
+
+  "_comment": "Model routing table. Each role maps to a model ID and fallback. Override per-agent in agents.json or per-environment in profiles/.",
+
+  "roles": {
+    "reviewer": {
+      "primary": "claude-sonnet-4-6",
+      "fallback": "claude-haiku-4-5-20251001",
+      "reason": "Reviewers need strong reasoning; haiku fallback if rate-limited"
+    },
+    "triage": {
+      "primary": "claude-sonnet-4-6",
+      "fallback": "claude-haiku-4-5-20251001",
+      "reason": "Triage is classification + ranking; sonnet is sufficient"
+    },
+    "orchestrator": {
+      "primary": "claude-sonnet-4-6",
+      "fallback": null,
+      "reason": "Main session; no fallback — surface errors to user"
+    }
+  },
+
+  "agent_role_map": {
+    "backend-reviewer": "reviewer",
+    "frontend-reviewer": "reviewer",
+    "p3-triage": "triage"
+  },
+
+  "model_catalog": {
+    "claude-sonnet-4-6": {
+      "context_window": 200000,
+      "output_max": 16000,
+      "recommended_for": ["review", "triage", "reasoning", "code-generation"],
+      "cost_tier": "medium"
+    },
+    "claude-haiku-4-5-20251001": {
+      "context_window": 200000,
+      "output_max": 16000,
+      "recommended_for": ["classification", "summarization", "routing"],
+      "cost_tier": "low"
+    },
+    "claude-opus-4-8": {
+      "context_window": 200000,
+      "output_max": 32000,
+      "recommended_for": ["complex-reasoning", "architecture-review", "long-context"],
+      "cost_tier": "high"
+    }
+  },
+
+  "selection_policy": {
+    "default_strategy": "primary",
+    "on_rate_limit": "fallback",
+    "on_context_overflow": "summarize_then_retry",
+    "on_fallback_unavailable": "fail_with_message"
+  }
+}
