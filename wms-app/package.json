@@ -1,0 +1,13 @@
+{
+  "name": "wms-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "setup": "npm install --prefix server && npm install --prefix client",
+    "start": "concurrently -n \"server,client\" -c \"cyan,green\" \"npm start --prefix server\" \"npm run dev --prefix client\"",
+    "postinstall": "npm run setup"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

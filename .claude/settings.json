@@ -1,0 +1,36 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"[hook] Bash command: $(echo $CLAUDE_TOOL_INPUT | python3 -c \"import sys,json; d=json.load(sys.stdin); print(d.get('command','')[:120])\" 2>/dev/null)\" >> /home/labuser/Test_prompt/.claude/bash_audit.log"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"[hook] File written: $(echo $CLAUDE_TOOL_INPUT | python3 -c \"import sys,json; d=json.load(sys.stdin); print(d.get('file_path',''))\" 2>/dev/null) at $(date -Iseconds)\" >> /home/labuser/Test_prompt/.claude/write_audit.log"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"[hook] Session ended at $(date -Iseconds)\" >> /home/labuser/Test_prompt/.claude/session.log"
+          }
+        ]
+      }
+    ]
+  }
+}
